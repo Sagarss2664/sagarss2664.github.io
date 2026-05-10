@@ -234,8 +234,8 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({
             whileHover="hover"
             className="group flex items-center gap-2 rounded-full px-4 py-2 border backdrop-blur text-white text-sm font-medium overflow-hidden relative cursor-pointer"
             style={{
-              backgroundColor: theme === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(20,20,20,0.9)',
-              borderColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.15)'
+              backgroundColor: theme === 'dark' ? 'rgba(20,20,20,0.85)' : 'rgba(20,20,20,0.9)',
+              borderColor: theme === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.15)'
             }}
           >
             more...

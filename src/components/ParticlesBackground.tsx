@@ -89,7 +89,7 @@ const ParticlesBackground: React.FC = () => {
         interactivity: {
           events: {
             onHover: {
-              enable: false, // Disable hover interaction
+              enable: true,
               mode: "grab",
               parallax: {
                 enable: true,

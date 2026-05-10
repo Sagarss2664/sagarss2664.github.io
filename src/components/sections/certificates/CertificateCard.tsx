@@ -99,7 +99,7 @@ const CertificateCard: React.FC<CertificateCardProps> = ({
             <TooltipContent>{certificate.title}</TooltipContent>
           </Tooltip>
 
-          <div className="flex justify-between text-sm text-white/70">
+          <div className="flex justify-between text-sm text-foreground/70">
             <span className="truncate max-w-[150px]">
               {certificate.issuer || "Unknown Issuer"}
             </span>

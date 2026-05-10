@@ -939,12 +939,9 @@ button:hover::before {
   position: relative;
 }
 
-[data-theme="dark"] .project-card {
-  @apply bg-card/60 border-white/10;
-}
-
-[data-theme="light"] .project-card {
-  @apply bg-white/95 border-gray-200/60;
+/* Project cards intentionally stay dark in both themes so the project image and white text remain readable */
+.project-card {
+  @apply border-white/10;
 }
 
 /* Project card content overlay */

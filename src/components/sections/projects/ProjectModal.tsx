@@ -178,19 +178,21 @@
 // };
 
 // export default ProjectModal;
-import { useState } from "react";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
+import { useState, useEffect } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { 
-  ExternalLink, 
-  Github, 
+import {
+  ExternalLink,
+  Github,
   Star,
   Calendar,
-  Tag
+  Tag,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -203,12 +205,29 @@ interface ProjectModalProps {
   onClose: () => void;
 }
 
+const DESCRIPTION_WORD_LIMIT = 40;
+
+const truncateWords = (text: string, limit: number) => {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= limit) return { truncated: text, isTruncated: false };
+  return { truncated: words.slice(0, limit).join(" ") + "…", isTruncated: true };
+};
+
 const ProjectModal: React.FC<ProjectModalProps> = ({
   project,
   isOpen,
   onClose,
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  // Reset expansion when modal closes or switches to a different project
+  useEffect(() => {
+    if (!isOpen) setIsExpanded(false);
+  }, [isOpen, project?.id]);
+
   if (!project) return null;
+
+  const { truncated, isTruncated } = truncateWords(project.description || "", DESCRIPTION_WORD_LIMIT);
 
   const cardVariants = {
     hidden: { opacity: 0, y: 50 },
@@ -288,12 +307,30 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               initial="hidden"
               animate="visible"
             >
-              <motion.p 
-                className="project-description"
-                variants={itemVariants}
-              >
-                {project.description}
-              </motion.p>
+              <motion.div variants={itemVariants}>
+                <p className="project-description whitespace-pre-line">
+                  {isExpanded ? project.description : truncated}
+                </p>
+                {isTruncated && (
+                  <button
+                    type="button"
+                    onClick={() => setIsExpanded((v) => !v)}
+                    className="inline-flex items-center text-sm text-primary hover:underline mt-2"
+                  >
+                    {isExpanded ? (
+                      <>
+                        <ChevronUp className="h-4 w-4 mr-1" />
+                        Read less
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-4 w-4 mr-1" />
+                        Read more
+                      </>
+                    )}
+                  </button>
+                )}
+              </motion.div>
               
               <motion.div variants={itemVariants}>
                 <h2 className="technologies-heading text-sm font-semibold mb-2 flex items-center gap-2">

@@ -165,7 +165,7 @@ const profile: ProfileInfo = {
   dateOfBirth: "27 April 2004",
   languages: ["English", "Hindi", "Kannada"],
   hobbies: ["Anime", "Making Concepts", "Volunteering", "Gaming"],
-  profileImage: "/lovable-uploads/Sagar.jpg", // ✅ fixed path
+  profileImage: "/lovable-uploads/6f0800b3-624d-42cd-9762-3cbe10931da5.jpg",
 };
 
 const socialLinks: SocialLink[] = [

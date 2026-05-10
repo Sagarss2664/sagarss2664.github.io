@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { BookOpen, Building, ExternalLink, Plus } from "lucide-react";
+import { BookOpen, Building, ExternalLink, Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import EditControls from "@/components/EditControls";
@@ -36,6 +36,14 @@ interface PublicationsSectionProps {
   onDeletePublication?: (id: string) => void;
 }
 
+const ABSTRACT_WORD_LIMIT = 40;
+
+const truncateWords = (text: string, limit: number) => {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= limit) return { truncated: text, isTruncated: false };
+  return { truncated: words.slice(0, limit).join(" ") + "…", isTruncated: true };
+};
+
 const PublicationsSection: React.FC<PublicationsSectionProps> = ({
   publications,
   isAdmin = false,
@@ -47,12 +55,22 @@ const PublicationsSection: React.FC<PublicationsSectionProps> = ({
   const [publicationToDelete, setPublicationToDelete] = useState<Publication | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [title, setTitle] = useState("");
   const [publisher, setPublisher] = useState("");
   const [date, setDate] = useState("");
   const [url, setUrl] = useState("");
   const [abstract, setAbstract] = useState("");
   const { toast } = useToast();
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const formatDate = (dateString: string) => {
     try {
@@ -190,20 +208,53 @@ const PublicationsSection: React.FC<PublicationsSectionProps> = ({
                     <div className="mb-3 text-sm text-muted-foreground">
                       {pub.date ? formatDate(pub.date) : ""}
                     </div>
-                    <p className="text-muted-foreground mb-3 whitespace-pre-line">
-                      {pub.abstract}
-                    </p>
+                    {(() => {
+                      const isExpanded = expandedIds.has(pub.id);
+                      const { truncated, isTruncated } = truncateWords(pub.abstract, ABSTRACT_WORD_LIMIT);
+                      return (
+                        <>
+                          <p className="text-muted-foreground mb-2 whitespace-pre-line">
+                            {isExpanded ? pub.abstract : truncated}
+                          </p>
+                          {isTruncated && (
+                            <button
+                              type="button"
+                              onClick={() => toggleExpanded(pub.id)}
+                              className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors mb-4"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <ChevronUp className="h-3 w-3 mr-1" />
+                                  Show less
+                                </>
+                              ) : (
+                                <>
+                                  <ChevronDown className="h-3 w-3 mr-1" />
+                                  Show more
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
 
                     {pub.url && (
-                      <a
-                        href={pub.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center text-sm text-primary hover:underline"
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="mt-1"
                       >
-                        <ExternalLink className="h-4 w-4 mr-1" />
-                        View publication
-                      </a>
+                        <a
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          View publication
+                        </a>
+                      </Button>
                     )}
                   </div>
 
