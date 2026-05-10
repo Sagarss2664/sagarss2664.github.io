@@ -24,23 +24,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { toast } = useToast();
 
   // Check if user has admin role
-  const checkAdminRole = async (userId: string) => {
+  const checkAdminRole = async (_userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .eq('role', 'admin')
-        .single();
-      
-      if (error) {
-        console.log('No admin role found for user');
-        return false;
-      }
-      
-      return !!data;
-    } catch (error) {
-      console.error('Error checking admin role:', error);
+      const { data, error } = await (supabase.rpc as any)('is_current_user_admin');
+      if (error) return false;
+      return data === true;
+    } catch {
       return false;
     }
   };
@@ -51,18 +40,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        
+
         if (session?.user) {
-          // Defer admin role check to prevent deadlock
+          setLoading(true);
           setTimeout(async () => {
             const adminStatus = await checkAdminRole(session.user.id);
             setIsAdmin(adminStatus);
+            setLoading(false);
           }, 0);
         } else {
           setIsAdmin(false);
+          setLoading(false);
         }
-        
-        setLoading(false);
       }
     );
 
@@ -70,17 +59,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      
+
       if (session?.user) {
+        setLoading(true);
         setTimeout(async () => {
           const adminStatus = await checkAdminRole(session.user.id);
           setIsAdmin(adminStatus);
+          setLoading(false);
         }, 0);
       } else {
         setIsAdmin(false);
+        setLoading(false);
       }
-      
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();

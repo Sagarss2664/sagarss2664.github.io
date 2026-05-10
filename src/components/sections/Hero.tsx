@@ -568,7 +568,7 @@ const Hero: React.FC<HeroProps> = ({
               animate={{ boxShadow: theme === 'dark' ? ["0 0 20px rgba(255,255,255,0.1)", "0 0 40px rgba(255,255,255,0.2)", "0 0 20px rgba(255,255,255,0.1)"] : ["0 0 20px rgba(126,105,171,0.2)", "0 0 40px rgba(126,105,171,0.3)", "0 0 20px rgba(126,105,171,0.2)"] }}
               transition={{ duration: 4, repeat: Infinity, repeatType: "reverse", ease: [0.19, 1, 0.22, 1] }}
             >
-              <Image src="/lovable-uploads/6f0800b3-624d-42cd-9762-3cbe10931da5.jpg" alt="Profile Picture" className="w-full h-full profile-image object-cover" loading="eager" fallbackSrc="/placeholder.svg" decoding="async" />
+              <Image src={profile.profileImage || "/lovable-uploads/6f0800b3-624d-42cd-9762-3cbe10931da5.jpg"} alt="Profile Picture" className="w-full h-full profile-image object-cover" loading="eager" fallbackSrc="/placeholder.svg" decoding="async" />
             </motion.div>
             {isAdmin && onEditProfile && (
               <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>

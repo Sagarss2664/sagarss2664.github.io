@@ -26,6 +26,7 @@ import {
 import { Users, Edit, Trash, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import EditControls from "@/components/EditControls";
+import ImageUpload from "@/components/ImageUpload";
 
 interface ExtracurricularSectionProps {
   extracurriculars: Extracurricular[];
@@ -51,6 +52,7 @@ const ExtracurricularSection: React.FC<ExtracurricularSectionProps> = ({
   const [role, setRole] = useState("");
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState("/placeholder.svg");
   const { toast } = useToast();
 
   const handleEdit = (item: Extracurricular) => {
@@ -59,6 +61,7 @@ const ExtracurricularSection: React.FC<ExtracurricularSectionProps> = ({
     setRole(item.role || "");
     setDate(item.date || "");
     setDescription(item.description);
+    setImage(item.image || "/placeholder.svg");
     setIsFormOpen(true);
   };
 
@@ -87,6 +90,7 @@ const ExtracurricularSection: React.FC<ExtracurricularSectionProps> = ({
       role,
       date,
       description,
+      image: image !== "/placeholder.svg" ? image : undefined,
     };
 
     if (itemToEdit && onUpdateExtracurricular) {
@@ -112,6 +116,7 @@ const ExtracurricularSection: React.FC<ExtracurricularSectionProps> = ({
     setRole("");
     setDate("");
     setDescription("");
+    setImage("/placeholder.svg");
   };
 
   return (
@@ -190,6 +195,10 @@ const ExtracurricularSection: React.FC<ExtracurricularSectionProps> = ({
               <div className="space-y-2">
                 <Label>Description</Label>
                 <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+              </div>
+              <div className="space-y-2">
+                <Label>Image (optional)</Label>
+                <ImageUpload defaultImage={image} onImageChange={setImage} />
               </div>
               <DialogFooter>
                 <Button type="submit">Save</Button>

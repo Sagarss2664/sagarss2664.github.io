@@ -106,6 +106,23 @@ export interface Extracurricular {
   image?: string;
 }
 
+export interface Publication {
+  id: string;
+  title: string;
+  publisher: string;
+  date: string;
+  url?: string;
+  abstract: string;
+}
+
+export interface Interest {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  sort_order?: number;
+}
+
 
 export interface ContactInfo {
   email: string;
@@ -591,6 +608,69 @@ export const updateExperience = (experienceItem: Experience): void => {
 export const deleteExperience = (id: string): void => {
   removeById('experience', id);
   console.log("Delete experience requested:", id);
+};
+
+const publications: Publication[] = [];
+
+export const getPublications = (): Publication[] => {
+  return publications;
+};
+
+export const addPublication = (publication: Omit<Publication, "id">): Publication => {
+  const newPublication = { ...publication, id: generateId() };
+  upsert('publications', newPublication);
+  console.log("Add publication requested:", newPublication);
+  return newPublication;
+};
+
+export const updatePublication = (publication: Publication): void => {
+  upsert('publications', publication);
+  console.log("Update publication requested:", publication);
+};
+
+export const deletePublication = (id: string): void => {
+  removeById('publications', id);
+  console.log("Delete publication requested:", id);
+};
+
+const interests: Interest[] = [
+  { id: "web-dev",        name: "Web Development",        icon: "Code2",    color: "#9b87f5", sort_order: 1 },
+  { id: "software-dev",   name: "Software Development",   icon: "Monitor",  color: "#7E69AB", sort_order: 2 },
+  { id: "data-viz",       name: "Data Visualization",     icon: "BarChart", color: "#6E59A5", sort_order: 3 },
+  { id: "game-dev",       name: "Game Development",       icon: "Gamepad",  color: "#9b87f5", sort_order: 4 },
+  { id: "ai",             name: "Artificial Intelligence",icon: "Brain",    color: "#7E69AB", sort_order: 5 },
+  { id: "ml",             name: "Machine Learning",       icon: "Infinity", color: "#6E59A5", sort_order: 6 },
+  { id: "fullstack",      name: "Full Stack",             icon: "Package",  color: "#9b87f5", sort_order: 7 },
+  { id: "beta-testing",   name: "Beta Testing",           icon: "TestTube", color: "#7E69AB", sort_order: 8 },
+  { id: "databases",      name: "Databases",              icon: "Database", color: "#9b87f5", sort_order: 9 },
+  { id: "cybersecurity",  name: "Cybersecurity",          icon: "Key",      color: "#7E69AB", sort_order: 10 },
+  { id: "cloud",          name: "Cloud Computing",        icon: "Package",  color: "#6E59A5", sort_order: 11 },
+  { id: "mobile-dev",     name: "Mobile Development",     icon: "Monitor",  color: "#9b87f5", sort_order: 12 },
+  { id: "devops",         name: "DevOps",                 icon: "TestTube", color: "#7E69AB", sort_order: 13 },
+  { id: "ui-design",      name: "UI/UX Design",           icon: "Code2",    color: "#6E59A5", sort_order: 14 },
+  { id: "blockchain",     name: "Blockchain",             icon: "Brain",    color: "#9b87f5", sort_order: 15 },
+  { id: "api-dev",        name: "API Development",        icon: "Package",  color: "#7E69AB", sort_order: 16 },
+];
+
+export const getInterests = (): Interest[] => {
+  return interests;
+};
+
+export const addInterest = (interest: Omit<Interest, "id">): Interest => {
+  const newInterest = { ...interest, id: generateId() };
+  upsert('interests', newInterest);
+  console.log("Add interest requested:", newInterest);
+  return newInterest;
+};
+
+export const updateInterest = (interest: Interest): void => {
+  upsert('interests', interest);
+  console.log("Update interest requested:", interest);
+};
+
+export const deleteInterest = (id: string): void => {
+  removeById('interests', id);
+  console.log("Delete interest requested:", id);
 };
 
 export const getFeedback = (): Feedback[] => {

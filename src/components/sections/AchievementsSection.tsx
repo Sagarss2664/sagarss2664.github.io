@@ -26,6 +26,7 @@ import {
 import { Trophy, Edit, Trash, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import EditControls from "@/components/EditControls";
+import ImageUpload from "@/components/ImageUpload";
 
 interface AchievementsSectionProps {
   achievements: Achievement[];
@@ -52,6 +53,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
+  const [image, setImage] = useState("/placeholder.svg");
   const { toast } = useToast();
 
   const handleEditAchievement = (achievement: Achievement) => {
@@ -61,6 +63,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
     setDate(achievement.date);
     setDescription(achievement.description);
     setUrl(achievement.url || "");
+    setImage(achievement.image || "/placeholder.svg");
     setIsFormOpen(true);
   };
 
@@ -90,6 +93,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
       date,
       description,
       url,
+      image: image !== "/placeholder.svg" ? image : undefined,
     };
 
     if (achievementToEdit && onUpdateAchievement) {
@@ -116,6 +120,7 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
     setDate("");
     setDescription("");
     setUrl("");
+    setImage("/placeholder.svg");
   };
 
   return (
@@ -203,6 +208,10 @@ const AchievementsSection: React.FC<AchievementsSectionProps> = ({
               <div className="space-y-2">
                 <Label>URL</Label>
                 <Input value={url} onChange={(e) => setUrl(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Image (optional)</Label>
+                <ImageUpload defaultImage={image} onImageChange={setImage} />
               </div>
               <DialogFooter>
                 <Button type="submit">Save</Button>

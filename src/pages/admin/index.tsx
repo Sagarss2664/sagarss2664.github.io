@@ -11,6 +11,10 @@ import TasksSection from "@/components/sections/tasks/TasksSection";
 import SkillsSection from "@/components/sections/SkillsSection";
 import EducationSection from "@/components/sections/EducationSection";
 import ExperienceSection from "@/components/sections/ExperienceSection";
+import PublicationsSection from "@/components/sections/PublicationsSection";
+import AchievementsSection from "@/components/sections/AchievementsSection";
+import ExtracurricularSection from "@/components/sections/ExtracurricularSection";
+import InterestsSection from "@/components/sections/InterestsSection";
 import ContactSection from "@/components/sections/ContactSection";
 import FeedbackSection from "@/components/sections/feedback/FeedbackSection";
 import Footer from "@/components/Footer";
@@ -30,6 +34,10 @@ import {
   fetchExperience,
   fetchContact,
   fetchFeedback,
+  fetchPublications,
+  fetchAchievements,
+  fetchExtracurriculars,
+  fetchInterests,
 } from "@/services/dataClient";
 import {
   updateProfile,
@@ -57,6 +65,18 @@ import {
   updateContact,
   deleteFeedback,
   getFeedback,
+  addPublication,
+  updatePublication,
+  deletePublication,
+  addAchievement,
+  updateAchievement,
+  deleteAchievement,
+  addExtracurricular,
+  updateExtracurricular,
+  deleteExtracurricular,
+  addInterest,
+  updateInterest,
+  deleteInterest,
 } from "@/services/storageService";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -77,6 +97,10 @@ const AdminPanel = () => {
   const [experience, setExperience] = useState([]);
   const [contact, setContact] = useState(null);
   const [feedback, setFeedback] = useState([]);
+  const [publications, setPublications] = useState([]);
+  const [achievements, setAchievements] = useState([]);
+  const [extracurriculars, setExtracurriculars] = useState([]);
+  const [interests, setInterests] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
 
   // Load data from Supabase on mount
@@ -94,6 +118,10 @@ const AdminPanel = () => {
           experienceData,
           contactData,
           feedbackData,
+          publicationsData,
+          achievementsData,
+          extracurricularsData,
+          interestsData,
         ] = await Promise.all([
           fetchProfile(),
           fetchSocialLinks(),
@@ -105,6 +133,10 @@ const AdminPanel = () => {
           fetchExperience(),
           fetchContact(),
           fetchFeedback(),
+          fetchPublications(),
+          fetchAchievements(),
+          fetchExtracurriculars(),
+          fetchInterests(),
         ]);
 
         setProfile(profileData);
@@ -117,6 +149,10 @@ const AdminPanel = () => {
         setExperience(experienceData);
         setContact(contactData);
         setFeedback(feedbackData);
+        setPublications(publicationsData);
+        setAchievements(achievementsData);
+        setExtracurriculars(extracurricularsData);
+        setInterests(interestsData);
       } catch (error) {
         console.error('Error loading admin data:', error);
         toast({
@@ -348,6 +384,78 @@ const AdminPanel = () => {
     setContact(contactInfo);
   };
 
+  // Handle publications
+  const handleAddPublication = (publication) => {
+    const newPublication = addPublication(publication);
+    setPublications([...publications, newPublication]);
+  };
+
+  const handleUpdatePublication = (publication) => {
+    updatePublication(publication);
+    setPublications(
+      publications.map((p) => (p.id === publication.id ? publication : p))
+    );
+  };
+
+  const handleDeletePublication = (id) => {
+    deletePublication(id);
+    setPublications(publications.filter((p) => p.id !== id));
+  };
+
+  // Handle achievements
+  const handleAddAchievement = (achievement) => {
+    const newAchievement = addAchievement(achievement);
+    setAchievements([...achievements, newAchievement]);
+  };
+
+  const handleUpdateAchievement = (achievement) => {
+    updateAchievement(achievement);
+    setAchievements(
+      achievements.map((a) => (a.id === achievement.id ? achievement : a))
+    );
+  };
+
+  const handleDeleteAchievement = (id) => {
+    deleteAchievement(id);
+    setAchievements(achievements.filter((a) => a.id !== id));
+  };
+
+  // Handle extracurriculars
+  const handleAddExtracurricular = (extracurricular) => {
+    const newExtracurricular = addExtracurricular(extracurricular);
+    setExtracurriculars([...extracurriculars, newExtracurricular]);
+  };
+
+  const handleUpdateExtracurricular = (extracurricular) => {
+    updateExtracurricular(extracurricular);
+    setExtracurriculars(
+      extracurriculars.map((e) => (e.id === extracurricular.id ? extracurricular : e))
+    );
+  };
+
+  const handleDeleteExtracurricular = (id) => {
+    deleteExtracurricular(id);
+    setExtracurriculars(extracurriculars.filter((e) => e.id !== id));
+  };
+
+  // Handle interests
+  const handleAddInterest = (interest) => {
+    const newInterest = addInterest(interest);
+    setInterests([...interests, newInterest]);
+  };
+
+  const handleUpdateInterest = (interest) => {
+    updateInterest(interest);
+    setInterests(
+      interests.map((i) => (i.id === interest.id ? interest : i))
+    );
+  };
+
+  const handleDeleteInterest = (id) => {
+    deleteInterest(id);
+    setInterests(interests.filter((i) => i.id !== id));
+  };
+
   // Handle feedback
   const handleDeleteFeedback = (id) => {
     deleteFeedback(id);
@@ -418,42 +526,36 @@ const AdminPanel = () => {
             onTabChange={handleTabChange}
           />
           
-          {/* Tab Content */}
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {activeTab === "projects" && (
-              <ProjectsSection 
-                projects={projects} 
+          {/* Tab Content — all sections stay mounted to preserve form state across tab switches */}
+          <div>
+            <div style={{ display: activeTab === "projects" ? "block" : "none" }}>
+              <ProjectsSection
+                projects={projects}
                 isAdmin={true}
                 onAddProject={handleAddProject}
                 onUpdateProject={handleUpdateProject}
                 onDeleteProject={handleDeleteProject}
               />
-            )}
-            {activeTab === "certificates" && (
-              <CertificatesSection 
-                certificates={certificates} 
+            </div>
+            <div style={{ display: activeTab === "certificates" ? "block" : "none" }}>
+              <CertificatesSection
+                certificates={certificates}
                 isAdmin={true}
                 onAddCertificate={handleAddCertificate}
                 onUpdateCertificate={handleUpdateCertificate}
                 onDeleteCertificate={handleDeleteCertificate}
               />
-            )}
-            {activeTab === "tasks" && (
-              <TasksSection 
-                tasks={tasks} 
+            </div>
+            <div style={{ display: activeTab === "tasks" ? "block" : "none" }}>
+              <TasksSection
+                tasks={tasks}
                 isAdmin={true}
                 onAddTask={handleAddTask}
                 onUpdateTask={handleUpdateTask}
                 onDeleteTask={handleDeleteTask}
               />
-            )}
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
       
@@ -476,14 +578,50 @@ const AdminPanel = () => {
       />
       
       {/* Experience Section */}
-      <ExperienceSection 
-        experience={experience} 
+      <ExperienceSection
+        experience={experience}
         isAdmin={true}
         onAddExperience={handleAddExperience}
         onUpdateExperience={handleUpdateExperience}
         onDeleteExperience={handleDeleteExperience}
       />
-      
+
+      {/* Publications Section */}
+      <PublicationsSection
+        publications={publications}
+        isAdmin={true}
+        onAddPublication={handleAddPublication}
+        onUpdatePublication={handleUpdatePublication}
+        onDeletePublication={handleDeletePublication}
+      />
+
+      {/* Achievements Section */}
+      <AchievementsSection
+        achievements={achievements}
+        isAdmin={true}
+        onAddAchievement={handleAddAchievement}
+        onUpdateAchievement={handleUpdateAchievement}
+        onDeleteAchievement={handleDeleteAchievement}
+      />
+
+      {/* Extracurricular Section */}
+      <ExtracurricularSection
+        extracurriculars={extracurriculars}
+        isAdmin={true}
+        onAddExtracurricular={handleAddExtracurricular}
+        onUpdateExtracurricular={handleUpdateExtracurricular}
+        onDeleteExtracurricular={handleDeleteExtracurricular}
+      />
+
+      {/* Interests Section */}
+      <InterestsSection
+        interests={interests}
+        isAdmin={true}
+        onAddInterest={handleAddInterest}
+        onUpdateInterest={handleUpdateInterest}
+        onDeleteInterest={handleDeleteInterest}
+      />
+
       {/* Contact Section */}
       <ContactSection 
         contact={contact} 

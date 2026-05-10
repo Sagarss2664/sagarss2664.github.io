@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Image, Upload } from "lucide-react";
-import { processProfileImage, readFileAsDataURL } from "@/utils/imageUtils";
+import { readFileAsDataURL } from "@/utils/imageUtils";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "@/services/blobStorageService";
 
@@ -49,30 +49,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         return;
       }
 
-      let imageData: string;
-      let blobUrl: string;
-
-      if (isProfile) {
-        // Process profile image (grayscale + background removal)
-        imageData = await processProfileImage(file);
-        
-        // Create a new file from the processed image data
-        const processedFile = await fetch(imageData)
-          .then(res => res.blob())
-          .then(blob => new File([blob], file.name, { type: file.type }));
-        
-        // Upload to Blob storage
-        blobUrl = await uploadImage(processedFile, 'profile');
-      } else {
-        // Regular image processing and upload
-        imageData = await readFileAsDataURL(file);
-        blobUrl = await uploadImage(file, 'image');
-      }
+      // Read file as data URL for immediate preview, then upload as-is
+      const imageData = await readFileAsDataURL(file);
+      const prefix = isProfile ? "profile" : "image";
+      const blobUrl = await uploadImage(file, prefix);
 
       // Update the preview with local data URL for immediate feedback
       setPreviewUrl(imageData);
-      
-      // But pass the blob URL to the parent for storage
+
+      // Pass the public Supabase Storage URL to the parent for saving
       onImageChange(blobUrl);
 
       toast({
@@ -104,14 +89,26 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             alt="Uploaded image"
             className={`w-full h-full object-cover transition-all duration-500 ${isProfile ? 'profile-image hover:scale-105' : 'group-hover:scale-110'}`}
           />
-          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          {/* Always-visible Change button overlay */}
+          <div className="absolute bottom-2 right-2 z-10">
             <Button
+              type="button"
               size="sm"
-              className="opacity-90 hover:opacity-100 bg-black/70 hover:bg-black/90"
+              className="bg-black/80 hover:bg-black border border-white/30 text-white"
               onClick={triggerFileInput}
               disabled={isLoading}
             >
-              {isLoading ? "Processing..." : "Change"}
+              {isLoading ? (
+                <>
+                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Change Image
+                </>
+              )}
             </Button>
           </div>
         </div>

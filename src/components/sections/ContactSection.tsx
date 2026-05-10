@@ -6,13 +6,40 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { sendContactEmail } from '@/utils/sendEmail';
 import { useToast } from "@/hooks/use-toast";
-import { Mail, MapPin, Phone, Send, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { Mail, MapPin, Phone, Send, CheckCircle2, Calendar, Clock, Pencil } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import type { ContactInfo } from "@/services/storageService";
+import ContactForm from "@/components/ContactForm";
 
-const ContactSection = () => {
+const DEFAULT_EMAIL = "sagarshegunasi2664@gmail.com";
+const DEFAULT_PHONE = "+91 8904646173";
+const DEFAULT_LOCATION = "India";
+
+interface ContactSectionProps {
+  contact?: ContactInfo | null;
+  isAdmin?: boolean;
+  onUpdateContact?: (contactInfo: ContactInfo) => void;
+}
+
+const ContactSection = ({ contact, isAdmin, onUpdateContact }: ContactSectionProps = {}) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const { toast } = useToast();
+
+  const email = contact?.email || DEFAULT_EMAIL;
+  const phone = contact?.phone || DEFAULT_PHONE;
+  const location = contact?.location || DEFAULT_LOCATION;
+  const telHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
+
+  const handleSaveContact = (updated: ContactInfo) => {
+    onUpdateContact?.(updated);
+    setIsEditOpen(false);
+    toast({
+      title: "Contact info updated",
+      description: "Your contact details have been saved.",
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,12 +83,23 @@ const ContactSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 max-w-6xl mx-auto">
           {/* Contact Information */}
           <motion.div
-            className="glass-card rounded-lg p-6 h-full"
+            className="glass-card rounded-lg p-6 h-full relative"
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
+            {isAdmin && onUpdateContact && (
+              <Button
+                size="icon"
+                variant="outline"
+                className="absolute top-4 right-4 h-8 w-8"
+                onClick={() => setIsEditOpen(true)}
+                aria-label="Edit contact info"
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
             <h3 className="text-2xl font-bold mb-6 text-foreground">Contact Information</h3>
             
             <div className="space-y-6">
@@ -71,9 +109,9 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">Email</h4>
-                  <p className="text-muted-foreground">sagarshegunasi2664@gmail.com</p>
-                  <a 
-                    href="mailto:sagarshegunasi2664@gmail.com" 
+                  <p className="text-muted-foreground">{email}</p>
+                  <a
+                    href={`mailto:${email}`}
                     className="text-primary hover:underline mt-1 inline-block"
                   >
                     Send an email
@@ -87,9 +125,9 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">Phone</h4>
-                  <p className="text-muted-foreground">+91 8904646173</p>
-                  <a 
-                    href="tel:+918904646173" 
+                  <p className="text-muted-foreground">{phone}</p>
+                  <a
+                    href={telHref}
                     className="text-primary hover:underline mt-1 inline-block"
                   >
                     Call now
@@ -103,7 +141,7 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">Location</h4>
-                  <p className="text-muted-foreground">India</p>
+                  <p className="text-muted-foreground">{location}</p>
                   <p className="text-muted-foreground">Open to remote work</p>
                 </div>
               </div>
@@ -233,6 +271,15 @@ const ContactSection = () => {
           </motion.div>
         </div>
       </div>
+
+      {isAdmin && onUpdateContact && (
+        <ContactForm
+          contact={contact ?? null}
+          isOpen={isEditOpen}
+          onClose={() => setIsEditOpen(false)}
+          onSave={handleSaveContact}
+        />
+      )}
     </section>
   );
 };

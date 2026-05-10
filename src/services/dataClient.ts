@@ -10,6 +10,10 @@ import {
   getExperience,
   getContact,
   getFeedback,
+  getPublications,
+  getAchievements,
+  getExtracurriculars,
+  getInterests,
   ProfileInfo,
   SocialLink,
   Project,
@@ -20,6 +24,10 @@ import {
   Experience as Exp,
   ContactInfo,
   Feedback,
+  Publication,
+  Achievement,
+  Extracurricular,
+  Interest,
 } from "@/services/storageService";
 
 // Generic helpers
@@ -94,4 +102,28 @@ export const fetchFeedback = async (): Promise<Feedback[]> => {
   const { data, error } = await supabase.from("feedback").select("*").order("date", { ascending: false });
   if (error || !data || data.length === 0) return getFeedback();
   return data as Feedback[];
+};
+
+export const fetchPublications = async (): Promise<Publication[]> => {
+  const { data, error } = await (supabase.from as any)("publications").select("*").order("date", { ascending: false });
+  if (error || !data || data.length === 0) return getPublications();
+  return data as Publication[];
+};
+
+export const fetchAchievements = async (): Promise<Achievement[]> => {
+  const { data, error } = await (supabase.from as any)("achievements").select("*").order("date", { ascending: false });
+  if (error || !data || data.length === 0) return getAchievements();
+  return data as Achievement[];
+};
+
+export const fetchExtracurriculars = async (): Promise<Extracurricular[]> => {
+  const { data, error } = await (supabase.from as any)("extracurriculars").select("*").order("date", { ascending: false });
+  if (error || !data || data.length === 0) return getExtracurriculars();
+  return data as Extracurricular[];
+};
+
+export const fetchInterests = async (): Promise<Interest[]> => {
+  const { data, error } = await (supabase.from as any)("interests").select("*").order("sort_order", { ascending: true });
+  if (error || !data || data.length === 0) return getInterests();
+  return data as Interest[];
 };
