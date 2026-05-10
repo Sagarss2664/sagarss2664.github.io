@@ -22,12 +22,21 @@
 
     <base href="/" />
 
-    <!-- Redirect script: if visiting /Portfolio, go to root -->
+    <!-- SPA GitHub Pages redirect handler (paired with public/404.html) -->
     <script>
-    
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&');
+          }).join('?');
+          window.history.replaceState(null, null,
+            l.pathname.slice(0, -1) + decoded + l.hash
+          );
+        }
+      })(window.location);
     </script>
-    <script type="module" crossorigin src="/assets/index-BYge633d.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-B5xvpw3x.css">
+    <script type="module" crossorigin src="/assets/index-DXeAIPC7.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-WqMirpAa.css">
   </head>
 
   <body>
