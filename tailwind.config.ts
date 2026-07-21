@@ -22,6 +22,9 @@ export default {
 			fontFamily: {
 				sans: ['Poppins', 'sans-serif'],
 				playfair: ['Playfair Display', 'serif'],
+				// Web-safe reading serif — mirrors how the recruiter email renders in
+				// their inbox (email clients block web fonts, so we use Georgia).
+				serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',

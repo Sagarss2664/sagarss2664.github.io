@@ -28,6 +28,7 @@ import {
 import { fetchJobApplications } from "@/services/dataClient";
 import { draftApplication, DraftResult } from "@/services/aiService";
 import { sendJobApplication } from "@/utils/sendEmail";
+import { toPlainText } from "@/utils/emailText";
 
 interface JobApplicationSectionProps {
   profile?: ProfileInfo | null;
@@ -167,6 +168,66 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
     setDraft((prev) => (prev ? { ...prev, [field]: value } : prev));
   };
 
+  // Render inline **bold** spans within a line of the email body.
+  const renderInline = (text: string): React.ReactNode =>
+    text.split(/(\*\*.+?\*\*)/g).map((part, i) =>
+      part.length > 4 && part.startsWith("**") && part.endsWith("**") ? (
+        <strong key={i} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      ) : (
+        <span key={i}>{part}</span>
+      )
+    );
+
+  // Render the draft body the way it reads as an email: paragraphs, bullet
+  // lists, and real bold for **emphasis**. Styling (Georgia serif) comes from
+  // the wrapper so this stays purely structural.
+  const renderBody = (body: string): React.ReactNode => {
+    const blocks: React.ReactNode[] = [];
+    let list: string[] = [];
+    let para: string[] = [];
+    const flushPara = (key: string) => {
+      if (para.length) {
+        blocks.push(
+          <p key={key} className="whitespace-pre-wrap">
+            {renderInline(para.join("\n"))}
+          </p>
+        );
+        para = [];
+      }
+    };
+    const flushList = (key: string) => {
+      if (list.length) {
+        const items = list;
+        blocks.push(
+          <ul key={key} className="list-disc space-y-1 pl-5">
+            {items.map((li, i) => (
+              <li key={i}>{renderInline(li)}</li>
+            ))}
+          </ul>
+        );
+        list = [];
+      }
+    };
+    body.split("\n").forEach((line, i) => {
+      const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+      if (bullet) {
+        flushPara(`p-${i}`);
+        list.push(bullet[1]);
+      } else if (line.trim() === "") {
+        flushPara(`p-${i}`);
+        flushList(`l-${i}`);
+      } else {
+        flushList(`l-${i}`);
+        para.push(line);
+      }
+    });
+    flushPara("p-end");
+    flushList("l-end");
+    return blocks;
+  };
+
   const handleConfirmSend = async () => {
     if (!draft) return;
     setConfirmOpen(false);
@@ -176,7 +237,9 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
         to_email: draft.recruiterEmail,
         to_name: draft.recruiterName,
         subject: draft.subject,
-        message: draft.body,
+        // Sent as clean plain text — strip the **bold**/bullet markup used for
+        // the rich preview so the recruiter never sees literal asterisks.
+        message: toPlainText(draft.body),
         from_name: applicantName,
         reply_to: applicantEmail,
       });
@@ -348,11 +411,17 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Body</Label>
+                    <div className="flex items-baseline justify-between">
+                      <Label>Body</Label>
+                      <span className="text-xs text-muted-foreground">
+                        Wrap text in <code className="rounded bg-muted px-1">**stars**</code> for bold, start a line with <code className="rounded bg-muted px-1">-</code> for a bullet
+                      </span>
+                    </div>
                     <Textarea
                       value={draft.body}
                       onChange={(e) => updateDraftField("body", e.target.value)}
                       rows={12}
+                      className="font-serif text-[15px] leading-relaxed"
                     />
                   </div>
                 </div>
@@ -372,7 +441,7 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
                       <span className="w-16 shrink-0 text-xs uppercase tracking-wide text-muted-foreground pt-0.5">
                         Subject
                       </span>
-                      <span className={draft.subject ? "font-semibold" : "italic text-muted-foreground"}>
+                      <span className={draft.subject ? "font-serif font-semibold" : "italic text-muted-foreground"}>
                         {draft.subject || "No subject yet"}
                       </span>
                     </div>
@@ -400,8 +469,10 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
 
                   <div className="my-4 border-t border-border/60" />
 
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                    {draft.body || (
+                  <div className="space-y-3 font-serif text-[15px] leading-relaxed text-foreground/90">
+                    {draft.body.trim() ? (
+                      renderBody(draft.body)
+                    ) : (
                       <span className="italic text-muted-foreground">
                         Empty body — add content in Edit, or ask AI to refine below.
                       </span>

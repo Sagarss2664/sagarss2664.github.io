@@ -47,11 +47,11 @@ const EXAMPLE_BODY = [
   "",
   "Turning customer chats into a shopping assistant that actually converts is the exact problem I work on daily as an AI Engineer at Yourlio AI — so your NovaRetail AI Engineer role reads like my current job description.",
   "",
-  "On RAG over product catalogs: I diagnosed a multi-intent retrieval failure — a single embedding for a query spanning several needs let the dominant intent crowd out the rest — and fixed it by splitting queries into parallel sub-queries against Pinecone, merged with Reciprocal Rank Fusion. That maps directly to catalog retrieval where one shopper query covers multiple products.",
+  "Three things I'd bring to it directly:",
   "",
-  "On conversational assistants and chat-to-insight pipelines: I built the production pipeline that converts website and WhatsApp chats into structured customer profiles and product-intent signals (Node.js/TypeScript, MongoDB, Redis), with a parallel enrichment layer surfacing 6 signals per conversation to drive precise recommendations.",
-  "",
-  "On your prompt-optimization and guardrails bonus: I compressed intent-classification prompts by 53% with zero accuracy loss on gpt-4o-mini, and built a self-improvement loop where an LLM-as-a-judge grades the agent's claims against per-tenant ground truth and drafts fixes for human approval.",
+  "- **RAG over product catalogs:** I diagnosed a multi-intent retrieval failure — one embedding for a multi-need query let the dominant intent crowd out the rest — and fixed it by splitting queries into parallel sub-queries against Pinecone, merged with Reciprocal Rank Fusion. Maps directly to catalog retrieval where one shopper query covers several products.",
+  "- **Conversational chat-to-insight pipelines:** I built the production pipeline converting website and WhatsApp chats into structured customer profiles (Node.js/TypeScript, MongoDB, Redis), with an enrichment layer surfacing **6 signals per conversation** to drive precise recommendations.",
+  "- **Prompt optimization & guardrails:** I **compressed intent-classification prompts by 53%** with zero accuracy loss on gpt-4o-mini, and built a self-improvement loop where an LLM-as-a-judge grades the agent's claims against per-tenant ground truth and drafts fixes for human approval.",
   "",
   "Open to a quick 15-minute chat this week to walk through how these map to NovaRetail's roadmap?",
   "",
@@ -137,6 +137,7 @@ Deno.serve(async (req) => {
       "Always name Yourlio AI as the candidate's current role. Mirror the post's own language and priorities so it reads as written for THIS role specifically.",
       "BAN generic filler: 'I'm applying for', 'applied AI rigor', 'eager to bring this to your team', 'passionate', 'fast learner', 'I'd be a great fit', 'hit the ground running'.",
       "Confident and concrete, never humble-boring. Do NOT mention being a student. Aim for 180-260 words across 2-4 short paragraphs — rich enough to show real depth, still skimmable.",
+      "EMPHASIS: wrap the 3-5 single most impactful phrases in **double asterisks** so they render bold — specifically the hard metrics/results and the one sharpest skill match (e.g. **cut latency 55%**, **shipped a design system used by 40+ engineers**). Emphasise sparingly and only real substance; never bold whole sentences or filler. If listing 2-3 concrete wins, format them as lines starting with '- ' so they read as a clean bullet list.",
       resumeUrl
         ? `- Include a line with the resume/portfolio links: ${resumeUrl}`
         : "",
@@ -151,7 +152,7 @@ Deno.serve(async (req) => {
       "",
       "OUTPUT FORMAT — respond with ONLY a single JSON object and nothing else (no markdown, no code fences, no commentary). It must have EXACTLY these string keys:",
       '{"recruiterEmail":"","recruiterName":"","company":"","position":"","subject":"","body":""}',
-      "The body value is plain text (use \\n for line breaks) with no markdown and no placeholders like [Your Name] — fill everything in.",
+      "The body value uses \\n for line breaks. The ONLY markup allowed is **bold** for emphasis and '- ' for bullet lines — no other markdown (no headings, no #, no links syntax). No placeholders like [Your Name] — fill everything in.",
     ]
       .filter(Boolean)
       .join("\n");
