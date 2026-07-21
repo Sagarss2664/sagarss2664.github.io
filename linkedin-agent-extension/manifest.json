@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Portfolio Job Agent",
+  "version": "1.0",
+  "description": "Capture visible LinkedIn feed posts and send them to your job-application AI agent for screening + drafting.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://simssaqljkbwrfefzyoa.supabase.co/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Job Agent"
+  }
+}

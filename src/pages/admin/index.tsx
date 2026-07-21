@@ -17,6 +17,8 @@ import ExtracurricularSection from "@/components/sections/ExtracurricularSection
 import InterestsSection from "@/components/sections/InterestsSection";
 import ContactSection from "@/components/sections/ContactSection";
 import FeedbackSection from "@/components/sections/feedback/FeedbackSection";
+import JobApplicationSection from "@/components/sections/applications/JobApplicationSection";
+import ReviewQueueSection from "@/components/sections/applications/ReviewQueueSection";
 import Footer from "@/components/Footer";
 import TabSwitcher from "@/components/TabSwitcher";
 import ProfileForm from "@/components/ProfileForm";
@@ -630,12 +632,18 @@ const AdminPanel = () => {
       />
       
       {/* Feedback Section */}
-      <FeedbackSection 
-        feedback={feedback} 
+      <FeedbackSection
+        feedback={feedback}
         isAdmin={true}
         onDeleteFeedback={handleDeleteFeedback}
       />
-      
+
+      {/* Review Queue (AI-screened LinkedIn posts from the extension) */}
+      <ReviewQueueSection />
+
+      {/* Job Application Section (AI draft + send) */}
+      <JobApplicationSection profile={profile} />
+
       {/* Footer */}
       <Footer socialLinks={socialLinks} />
       

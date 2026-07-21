@@ -14,6 +14,7 @@ import {
   getAchievements,
   getExtracurriculars,
   getInterests,
+  getJobApplications,
   ProfileInfo,
   SocialLink,
   Project,
@@ -28,6 +29,8 @@ import {
   Achievement,
   Extracurricular,
   Interest,
+  JobApplication,
+  QueueItem,
 } from "@/services/storageService";
 
 // Generic helpers
@@ -126,4 +129,45 @@ export const fetchInterests = async (): Promise<Interest[]> => {
   const { data, error } = await (supabase.from as any)("interests").select("*").order("sort_order", { ascending: true });
   if (error || !data || data.length === 0) return getInterests();
   return data as Interest[];
+};
+
+export const fetchJobApplications = async (): Promise<JobApplication[]> => {
+  const { data, error } = await (supabase.from as any)("job_applications").select("*").order("created_at", { ascending: false });
+  if (error || !data) return getJobApplications();
+  return data.map((r: any) => ({
+    id: r.id,
+    recruiterEmail: r.recruiter_email ?? "",
+    recruiterName: r.recruiter_name ?? "",
+    company: r.company ?? "",
+    position: r.position ?? "",
+    subject: r.subject ?? "",
+    body: r.body ?? "",
+    contextRaw: r.context_raw ?? "",
+    status: r.status ?? "draft",
+    createdAt: r.created_at ?? undefined,
+    sentAt: r.sent_at ?? undefined,
+  })) as JobApplication[];
+};
+
+export const fetchApplicationQueue = async (): Promise<QueueItem[]> => {
+  const { data, error } = await (supabase.from as any)("application_queue")
+    .select("*")
+    .order("fit_score", { ascending: false });
+  if (error || !data) return [];
+  return data.map((r: any) => ({
+    id: r.id,
+    postText: r.post_text ?? "",
+    relevant: !!r.relevant,
+    fitScore: r.fit_score ?? 0,
+    reason: r.reason ?? "",
+    recruiterEmail: r.recruiter_email ?? "",
+    recruiterName: r.recruiter_name ?? "",
+    company: r.company ?? "",
+    position: r.position ?? "",
+    subject: r.subject ?? "",
+    body: r.body ?? "",
+    status: r.status ?? "pending",
+    createdAt: r.created_at ?? undefined,
+    sentAt: r.sent_at ?? undefined,
+  })) as QueueItem[];
 };

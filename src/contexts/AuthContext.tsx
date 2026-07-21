@@ -1,12 +1,18 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 
+// --- Static admin credentials -------------------------------------------------
+// Login is intentionally hardcoded to a single admin account (no Supabase Auth).
+const ADMIN_EMAIL = "sagarshegunasi2664@gmail.com";
+const ADMIN_PASSWORD = "NimmiSagar@143";
+const STORAGE_KEY = "portfolio_admin_auth";
+// -----------------------------------------------------------------------------
+
+type AuthUser = { email: string } | null;
+
 type AuthContextType = {
-  user: User | null;
-  session: Session | null;
+  user: AuthUser;
+  session: null;
   isAdmin: boolean;
   signUp: (email: string, password: string) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
@@ -17,128 +23,74 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AuthUser>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // Check if user has admin role
-  const checkAdminRole = async (_userId: string) => {
-    try {
-      const { data, error } = await (supabase.rpc as any)('is_current_user_admin');
-      if (error) return false;
-      return data === true;
-    } catch {
-      return false;
-    }
-  };
-
+  // Restore a persisted static session on mount
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-
-        if (session?.user) {
-          setLoading(true);
-          setTimeout(async () => {
-            const adminStatus = await checkAdminRole(session.user.id);
-            setIsAdmin(adminStatus);
-            setLoading(false);
-          }, 0);
-        } else {
-          setIsAdmin(false);
-          setLoading(false);
-        }
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        setUser({ email: ADMIN_EMAIL });
+        setIsAdmin(true);
       }
-    );
-
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-
-      if (session?.user) {
-        setLoading(true);
-        setTimeout(async () => {
-          const adminStatus = await checkAdminRole(session.user.id);
-          setIsAdmin(adminStatus);
-          setLoading(false);
-        }, 0);
-      } else {
-        setIsAdmin(false);
-        setLoading(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    } catch {
+      /* ignore storage errors */
+    }
+    setLoading(false);
   }, []);
 
-  const signUp = async (email: string, password: string) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl
+  const signIn = async (email: string, password: string) => {
+    const emailOk = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const passwordOk = password === ADMIN_PASSWORD;
+
+    if (emailOk && passwordOk) {
+      try {
+        localStorage.setItem(STORAGE_KEY, "true");
+      } catch {
+        /* ignore storage errors */
       }
-    });
-    
-    if (!error) {
-      toast({
-        title: "Account created successfully",
-        description: "Please check your email to verify your account",
-      });
-    } else {
-      toast({
-        title: "Sign up failed",
-        description: error.message,
-        variant: "destructive",
-      });
+      setUser({ email: ADMIN_EMAIL });
+      setIsAdmin(true);
+      toast({ title: "Login successful", description: "Welcome back!" });
+      return { error: null };
     }
-    
+
+    const error = { message: "Invalid email or password" };
+    toast({
+      title: "Login failed",
+      description: error.message,
+      variant: "destructive",
+    });
     return { error };
   };
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+  // Sign up is disabled — there is a single, fixed admin account.
+  const signUp = async (_email: string, _password: string) => {
+    const error = { message: "Sign up is disabled." };
+    toast({
+      title: "Sign up disabled",
+      description: "This site has a single fixed admin account.",
+      variant: "destructive",
     });
-    
-    if (!error) {
-      toast({
-        title: "Login successful",
-        description: "Welcome back!",
-      });
-    } else {
-      toast({
-        title: "Login failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-    
     return { error };
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    
-    if (!error) {
-      toast({
-        title: "Logged out",
-        description: "You have been logged out successfully",
-      });
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore storage errors */
     }
+    setUser(null);
+    setIsAdmin(false);
+    toast({ title: "Logged out", description: "You have been logged out successfully" });
   };
 
-  const value = {
+  const value: AuthContextType = {
     user,
-    session,
+    session: null,
     isAdmin,
     signUp,
     signIn,

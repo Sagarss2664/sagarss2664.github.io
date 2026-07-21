@@ -131,6 +131,39 @@ export interface ContactInfo {
   location?: string;
 }
 
+export interface JobApplication {
+  id: string;
+  recruiterEmail: string;
+  recruiterName: string;
+  company: string;
+  position: string;
+  subject: string;
+  body: string;
+  contextRaw: string;
+  status: "draft" | "sent";
+  createdAt?: string;
+  sentAt?: string;
+}
+
+// A LinkedIn post captured by the extension, screened + drafted by the AI, and
+// awaiting review in the admin "Review Queue".
+export interface QueueItem {
+  id: string;
+  postText: string;
+  relevant: boolean;
+  fitScore: number;
+  reason: string;
+  recruiterEmail: string;
+  recruiterName: string;
+  company: string;
+  position: string;
+  subject: string;
+  body: string;
+  status: "pending" | "sent" | "rejected";
+  createdAt?: string;
+  sentAt?: string;
+}
+
 // Helper function to generate IDs
 export const generateId = (): string => {
   return Date.now().toString(36) + Math.random().toString(36).substring(2);
@@ -156,10 +189,10 @@ const removeById = (table: string, id: string) => {
 
 
 const profile: ProfileInfo = {
-  name: "Sagar Subhas Shegunashi",
+  name: "Sagar Shegunashi",
   title: "Computer Science and Engineering Student",
   bio: "Aspiring Data Scientist | Full-Stack Developer | Passionate about AI/ML, Web Development, and Cognitive Computing.",
-  email: "sagarshegunasi2664@gmail.com",
+  email: "sagarshegunashi27@gmail.com",
   phone: "+91-8904646173",
   location: "Hubli-580031, Karnataka, India",
   dateOfBirth: "27 April 2004",
@@ -761,4 +794,58 @@ export const deleteExtracurricular = (id: string): void => {
 
 export const getAdminStatus = (): boolean => {
   return true; // Always return true for demo purposes
+};
+
+// Job applications CRUD
+const jobApplications: JobApplication[] = [];
+
+export const getJobApplications = (): JobApplication[] => {
+  return jobApplications;
+};
+
+export const saveJobApplication = (app: JobApplication): void => {
+  upsert("job_applications", {
+    id: app.id,
+    recruiter_email: app.recruiterEmail,
+    recruiter_name: app.recruiterName,
+    company: app.company,
+    position: app.position,
+    subject: app.subject,
+    body: app.body,
+    context_raw: app.contextRaw,
+    status: app.status,
+    created_at: app.createdAt,
+    sent_at: app.sentAt,
+  });
+  console.log("Save job application requested:", app);
+};
+
+export const deleteJobApplication = (id: string): void => {
+  removeById("job_applications", id);
+  console.log("Delete job application requested:", id);
+};
+
+// --- Review Queue (application_queue) ---
+export const updateQueueItem = (item: QueueItem): void => {
+  upsert("application_queue", {
+    id: item.id,
+    post_text: item.postText,
+    relevant: item.relevant,
+    fit_score: item.fitScore,
+    reason: item.reason,
+    recruiter_email: item.recruiterEmail,
+    recruiter_name: item.recruiterName,
+    company: item.company,
+    position: item.position,
+    subject: item.subject,
+    body: item.body,
+    status: item.status,
+    sent_at: item.sentAt ?? null,
+  });
+  console.log("Update queue item requested:", item.id, item.status);
+};
+
+export const deleteQueueItem = (id: string): void => {
+  removeById("application_queue", id);
+  console.log("Delete queue item requested:", id);
 };

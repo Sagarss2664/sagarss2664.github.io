@@ -124,9 +124,15 @@
 // export const sendEmail = sendContactEmail;
 import emailjs from "emailjs-com";
 
-// 🔑 Your EmailJS keys
+// 🔑 EmailJS keys — CONTACT FORM (original account)
 const PUBLIC_KEY = "fBC4yN3OKl4_PY9Ez"; // Replace with your real Public Key
 const SERVICE_ID = "service_x5b4wul";   // Replace with your EmailJS Service ID
+
+// 🔑 EmailJS keys — JOB APPLICATION (second account, has the template_job_application template)
+// The original account hit its template limit, so recruiter emails go through a
+// separate account. Paste the NEW account's values here:
+const JOB_PUBLIC_KEY = "CMAvk8LGQs1GlZh2h"; // new account → Account → Public Key
+const JOB_SERVICE_ID = "service_s30bmrw";   // new account → Email Services → Service ID
 
 // Define the response type since EmailJS doesn't export it properly
 interface EmailJSResponse {
@@ -216,8 +222,55 @@ export const sendContactEmail = async (e: React.FormEvent): Promise<void> => {
 };
 
 // -----------------------------
-// 4. Test EmailJS Setup
+// 4. Send a job-application email to a recruiter
 // -----------------------------
+// Requires a NEW EmailJS template (see supabase/SETUP_JOB_APPLICATIONS.md) whose
+// "To Email" field is set to {{to_email}} so it can send to any recruiter.
+// Pull a single clean email address out of whatever text we were given.
+// Handles "Name <a@b.com>", stray spaces/newlines, and picks the FIRST address
+// if several are present — so a messy recruiter field can't corrupt the recipient.
+const cleanEmail = (raw?: string): string => {
+  const match = String(raw ?? "").match(
+    /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i
+  );
+  return match ? match[0] : String(raw ?? "").trim();
+};
+
+export const sendJobApplication = async (params: {
+  to_email: string;
+  to_name?: string;
+  subject: string;
+  message: string;
+  from_name?: string;
+  reply_to?: string;
+}): Promise<EmailJSResponse> => {
+  const to_email = cleanEmail(params.to_email);
+  // Strip commas/newlines/angle brackets from the display name — these break the
+  // recipient header ("recipients address is corrupted") when EmailJS combines
+  // the name with the address.
+  const to_name = (params.to_name || "Hiring Team").replace(/[<>,\r\n]/g, " ").trim();
+  const reply_to = cleanEmail(params.reply_to || "sagarshegunashi27@gmail.com");
+
+  const payload = {
+    to_email,
+    to_name,
+    subject: params.subject,
+    message: params.message,
+    from_name: params.from_name || "Sagar Shegunashi",
+    reply_to,
+  };
+  console.log("📧 Sending job application with:", payload);
+
+  const result = await emailjs.send(
+    JOB_SERVICE_ID,
+    "template_z4b3msk", // template lives in the second EmailJS account
+    payload,
+    JOB_PUBLIC_KEY
+  );
+
+  console.log("✅ Job application email sent:", result);
+  return result;
+};
 
 // ✅ Backward compatibility
 export const sendEmail = sendContactEmail;
