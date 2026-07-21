@@ -506,7 +506,7 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
                 ))}
               </div>
 
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="space-y-2">
                 <Textarea
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
@@ -517,26 +517,32 @@ const JobApplicationSection: React.FC<JobApplicationSectionProps> = ({ profile }
                     }
                   }}
                   rows={2}
-                  placeholder="Or describe your own change… (⌘/Ctrl + Enter to apply)"
-                  className="flex-1 resize-none"
+                  placeholder="Or describe your own change…"
+                  className="w-full resize-none"
                   disabled={revising}
                 />
-                <Button
-                  variant="outline"
-                  onClick={handleRevise}
-                  disabled={revising || !feedback.trim()}
-                  className="sm:h-auto sm:self-stretch"
-                >
-                  {revising ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Revising…
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="mr-2 h-4 w-4" /> Revise
-                    </>
-                  )}
-                </Button>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                    ⌘/Ctrl + Enter to apply
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRevise}
+                    disabled={revising || !feedback.trim()}
+                    className="ml-auto"
+                  >
+                    {revising ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Revising…
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4" /> Revise
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
             </div>
 
