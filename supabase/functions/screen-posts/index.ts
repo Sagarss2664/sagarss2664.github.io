@@ -189,6 +189,25 @@ function makeId(): string {
   return `q_${Date.now?.() ?? ""}_${idCounter}_${Math.floor(performance.now())}`;
 }
 
+// Normalised key so the same post captured twice maps to one entry.
+const postKey = (t: string) =>
+  String(t ?? "").trim().replace(/\s+/g, " ").slice(0, 200).toLowerCase();
+
+// Post keys already sitting in the queue as pending/sent, so we never queue the
+// same LinkedIn post twice across repeated captures.
+async function fetchExistingPostKeys(): Promise<Set<string>> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return new Set();
+  const resp = await fetch(
+    `${url}/rest/v1/application_queue?select=post_text&status=in.(pending,sent)`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  );
+  if (!resp.ok) return new Set();
+  const rows = (await resp.json()) as Array<{ post_text?: string }>;
+  return new Set(rows.map((r) => postKey(r.post_text ?? "")));
+}
+
 async function insertRow(row: Record<string, unknown>) {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -231,6 +250,10 @@ Deno.serve(async (req) => {
     let queued = 0;
     const results: Array<Record<string, unknown>> = [];
 
+    // Seed with what's already queued so re-captures don't create duplicates,
+    // and grow it as we insert within this run (dedupes the batch too).
+    const seenKeys = await fetchExistingPostKeys();
+
     // Process in small chunks to avoid Bedrock throttling.
     for (let i = 0; i < clean.length; i += 4) {
       const chunk = clean.slice(i, i + 4);
@@ -247,8 +270,11 @@ Deno.serve(async (req) => {
         const r = s.value;
         const relevant = r.relevant === true;
         const fitScore = Number(r.fitScore ?? 0);
-        results.push({ ok: true, relevant, fitScore, reason: r.reason, company: r.company, position: r.position });
-        if (relevant && fitScore >= minScore) {
+        const key = postKey(post);
+        const duplicate = seenKeys.has(key);
+        results.push({ ok: true, relevant, fitScore, reason: r.reason, company: r.company, position: r.position, duplicate });
+        if (relevant && fitScore >= minScore && !duplicate) {
+          seenKeys.add(key);
           await insertRow({
             id: makeId(),
             post_text: post,

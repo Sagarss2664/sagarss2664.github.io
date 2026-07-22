@@ -27,6 +27,26 @@ import { fetchApplicationQueue } from "@/services/dataClient";
 import { sendJobApplication } from "@/utils/sendEmail";
 import LinkedInPostCard from "./LinkedInPostCard";
 
+// Normalised key for a post so the same LinkedIn post captured more than once
+// collapses to a single entry (guards against duplicate rows in the queue).
+const postKey = (text: string) =>
+  (text || "").trim().replace(/\s+/g, " ").slice(0, 200).toLowerCase();
+
+// Keep only pending items, de-duplicated by post text. Items arrive ordered by
+// fit score (desc), so the first occurrence we keep is the best-scored one.
+const dedupePending = (all: QueueItem[]): QueueItem[] => {
+  const seen = new Set<string>();
+  const out: QueueItem[] = [];
+  for (const item of all) {
+    if (item.status !== "pending") continue;
+    const key = postKey(item.postText);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+};
+
 const scoreColor = (s: number) =>
   s >= 80 ? "bg-green-500/15 text-green-500"
   : s >= 65 ? "bg-emerald-500/15 text-emerald-500"
@@ -42,7 +62,7 @@ const ReviewQueueSection: React.FC = () => {
   const load = () => {
     setLoading(true);
     fetchApplicationQueue()
-      .then((all) => setItems(all.filter((i) => i.status === "pending")))
+      .then((all) => setItems(dedupePending(all)))
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   };
