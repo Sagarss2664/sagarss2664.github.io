@@ -3,34 +3,205 @@
   <head>
     <meta charset="utf-8" />
     <style>
-      body { font-family: system-ui, sans-serif; width: 320px; padding: 14px; margin: 0; color: #111; }
-      h1 { font-size: 15px; margin: 0 0 10px; }
-      label { display: block; font-size: 11px; color: #555; margin: 8px 0 3px; }
-      input { width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 12px; border: 1px solid #ccc; border-radius: 6px; }
-      .row { display: flex; gap: 8px; margin-top: 12px; }
-      button { flex: 1; padding: 9px; font-size: 13px; border: 0; border-radius: 8px; cursor: pointer; }
-      #capture { background: #0a66c2; color: #fff; }
-      #save { background: #eee; color: #111; }
-      #status { margin-top: 12px; font-size: 12px; white-space: pre-wrap; color: #333; min-height: 16px; }
-      details { margin-top: 10px; }
-      summary { font-size: 11px; color: #777; cursor: pointer; }
+      :root {
+        --li-blue: #0a66c2;
+        --li-blue-dark: #004182;
+        --green: #057642;
+        --ink: #1d2226;
+        --muted: #666e77;
+        --line: #e3e6ea;
+        --bg: #f4f6f8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
+        width: 340px;
+        margin: 0;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        background: linear-gradient(135deg, var(--li-blue), var(--li-blue-dark));
+        color: #fff;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: #fff;
+        color: var(--li-blue);
+        font-weight: 800;
+        font-size: 16px;
+        font-family: Georgia, serif;
+      }
+      header h1 { font-size: 15px; margin: 0; line-height: 1.1; }
+      header .sub { font-size: 11px; margin: 2px 0 0; opacity: 0.85; }
+
+      main { padding: 14px 16px 16px; }
+
+      /* Buttons */
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 0;
+        border-radius: 9px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform .06s ease, background .15s ease, box-shadow .15s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn svg { width: 16px; height: 16px; }
+      .btn-primary { background: var(--li-blue); color: #fff; box-shadow: 0 1px 2px rgba(10,102,194,.35); }
+      .btn-primary:hover { background: var(--li-blue-dark); }
+      .btn-primary:disabled { background: #9db8d6; cursor: default; box-shadow: none; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .btn-primary:disabled svg { animation: spin 1s linear infinite; }
+      .btn-admin {
+        margin-top: 10px;
+        background: #fff;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+      }
+      .btn-admin:hover { border-color: var(--li-blue); color: var(--li-blue); }
+      .btn-admin.pulse {
+        border-color: var(--green);
+        color: var(--green);
+        background: #eafaf1;
+        animation: pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(5,118,66,.0); }
+        50% { box-shadow: 0 0 0 4px rgba(5,118,66,.12); }
+      }
+
+      /* Status */
+      .status {
+        margin-top: 12px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--muted);
+        white-space: pre-wrap;
+        min-height: 14px;
+      }
+      .status.err { color: #b42318; }
+
+      /* Results */
+      .results { margin-top: 14px; }
+      .stats { display: flex; gap: 10px; }
+      .stat {
+        flex: 1;
+        text-align: center;
+        padding: 10px 6px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+      .stat .num { display: block; font-size: 22px; font-weight: 800; line-height: 1; }
+      .stat .lbl { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 4px; }
+      .stat.good { background: #eafaf1; border-color: #bfe9d1; }
+      .stat.good .num { color: var(--green); }
+
+      .matches { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .matches-title { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 2px; }
+      .match {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      .score {
+        flex-shrink: 0;
+        min-width: 30px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 3px 4px;
+        border-radius: 6px;
+      }
+      .score.hi { background: #eafaf1; color: var(--green); }
+      .score.mid { background: #fff5e6; color: #b25e00; }
+      .score.lo { background: #f0f1f3; color: var(--muted); }
+      .reason { font-size: 11.5px; line-height: 1.4; color: #333; }
+
+      /* Settings */
+      details.settings { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
+      summary { font-size: 11px; color: var(--muted); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 5px; }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: "⚙"; font-size: 12px; }
+      label { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 3px; }
+      input {
+        width: 100%;
+        padding: 7px 9px;
+        font-size: 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      input:focus { outline: 2px solid rgba(10,102,194,.25); border-color: var(--li-blue); }
+      #save { margin-top: 12px; background: #eef1f4; color: var(--ink); }
+      #save:hover { background: #e3e8ee; }
     </style>
   </head>
   <body>
-    <h1>Job Agent — capture feed</h1>
-    <button id="capture">Capture &amp; Screen visible posts</button>
-    <div id="status"></div>
-
-    <details>
-      <summary>Settings</summary>
-      <label>Function URL</label>
-      <input id="functionUrl" type="text" placeholder="https://...supabase.co/functions/v1/screen-posts" />
-      <label>Screen secret (matches SCREEN_SECRET)</label>
-      <input id="secret" type="password" placeholder="your secret" />
-      <div class="row">
-        <button id="save">Save settings</button>
+    <header>
+      <span class="logo">in</span>
+      <div>
+        <h1>Job Agent</h1>
+        <p class="sub">Capture &amp; screen your LinkedIn feed</p>
       </div>
-    </details>
+    </header>
+
+    <main>
+      <button id="capture" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <path d="M7 12h10" />
+        </svg>
+        Capture &amp; screen visible posts
+      </button>
+
+      <div id="status" class="status"></div>
+
+      <div id="results" class="results" hidden>
+        <div class="stats">
+          <div class="stat"><span id="statScreened" class="num">0</span><span class="lbl">Screened</span></div>
+          <div class="stat good"><span id="statQueued" class="num">0</span><span class="lbl">Queued</span></div>
+        </div>
+        <div id="matches" class="matches"></div>
+      </div>
+
+      <a id="adminLink" class="btn btn-admin" href="https://sagarss2664.github.io/admin" target="_blank" rel="noopener">
+        Open Admin Dashboard
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7" /><path d="M7 7h10v10" />
+        </svg>
+      </a>
+
+      <details class="settings">
+        <summary>Settings</summary>
+        <label>Function URL</label>
+        <input id="functionUrl" type="text" placeholder="https://...supabase.co/functions/v1/screen-posts" />
+        <label>Screen secret (matches SCREEN_SECRET)</label>
+        <input id="secret" type="password" placeholder="your secret" />
+        <button id="save" class="btn">Save settings</button>
+      </details>
+    </main>
 
     <script src="popup.js"></script>
   </body>
