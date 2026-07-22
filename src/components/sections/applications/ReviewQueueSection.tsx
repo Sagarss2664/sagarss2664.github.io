@@ -25,6 +25,7 @@ import {
 } from "@/services/storageService";
 import { fetchApplicationQueue } from "@/services/dataClient";
 import { sendJobApplication } from "@/utils/sendEmail";
+import LinkedInPostCard from "./LinkedInPostCard";
 
 const scoreColor = (s: number) =>
   s >= 80 ? "bg-green-500/15 text-green-500"
@@ -149,10 +150,20 @@ const ReviewQueueSection: React.FC = () => {
                   </span>
                 </div>
 
-                <details className="text-sm">
-                  <summary className="cursor-pointer text-muted-foreground">Original LinkedIn post</summary>
-                  <p className="mt-2 whitespace-pre-wrap text-muted-foreground max-h-40 overflow-auto">{item.postText}</p>
-                </details>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Original LinkedIn post
+                  </p>
+                  <LinkedInPostCard
+                    text={item.postText}
+                    authorName={item.recruiterName || item.company}
+                    headline={
+                      [item.company, item.position].filter(Boolean).join(" · ") ||
+                      "Recruiter · Hiring"
+                    }
+                    createdAt={item.createdAt}
+                  />
+                </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
